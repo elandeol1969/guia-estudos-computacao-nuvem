@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia de Estudos: Computação em Nuvem</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="shortcut icon" href="favicon.png" type="image/x-icon">
+    <style>
+        /* Chosen Palette: Slate & Blue (Professional/Academic) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc; /* Slate 50 */
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .nav-item.active {
+            background-color: #2563eb; /* Blue 600 */
+            color: white;
+            border-left: 4px solid #1e3a8a; /* Blue 900 */
+        }
+
+        .nav-item:hover:not(.active) {
+            background-color: #e2e8f0; /* Slate 200 */
+        }
+
+        /* Custom Scrollbar */
+        .glossary-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .glossary-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .glossary-scroll::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- FLASHCARD STYLES --- */
+        .perspective-1000 { perspective: 1000px; }
+        .flip-card-inner {
+            position: relative; width: 100%; height: 100%; text-align: center;
+            transition: transform 0.8s; transform-style: preserve-3d; cursor: pointer;
+        }
+        .flip-card-inner.flipped { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back {
+            position: absolute; width: 100%; height: 100%;
+            -webkit-backface-visibility: hidden; backface-visibility: hidden;
+            border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+            flex-direction: column; padding: 2rem; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            top: 0; left: 0;
+        }
+        .flip-card-front { background-color: white; color: #1e293b; border: 2px solid #e2e8f0; z-index: 2; }
+        .flip-card-back { background-color: #1e40af; color: white; transform: rotateY(180deg); border: 2px solid #1e3a8a; z-index: 1; overflow-y: auto; }
+        
+        /* Make back text readable if long */
+        .flip-card-back p { font-size: 0.95rem; line-height: 1.5; }
+
+        /* --- QUIZ STYLES (SIMULADO) --- */
+        .option-btn {
+            transition: all 0.2s;
+            text-align: left;
+            position: relative;
+        }
+        .option-btn:hover:not(:disabled) {
+            background-color: #eff6ff; /* blue-50 */
+            border-color: #3b82f6;
+        }
+        .option-btn.correct {
+            background-color: #dcfce7 !important; /* green-100 */
+            border-color: #16a34a !important; /* green-600 */
+            color: #14532d;
+        }
+        .option-btn.wrong {
+            background-color: #fee2e2 !important; /* red-100 */
+            border-color: #dc2626 !important; /* red-600 */
+            color: #7f1d1d;
+        }
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased h-screen flex flex-col md:flex-row overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-slate-900 text-white p-4 flex justify-between items-center shadow-md z-20">
+        <span class="font-bold text-lg">Guia de Estudos: Cloud Computing</span>
+        <button id="mobile-menu-btn" class="text-white focus:outline-none text-2xl">
+            &#9776;
+        </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="bg-white w-full md:w-64 flex-shrink-0 border-r border-slate-200 flex flex-col h-full transform -translate-x-full md:translate-x-0 transition-transform duration-300 absolute md:relative z-10">
+        <div class="p-6 bg-slate-900 text-white">
+            <h1 class="text-xl font-bold leading-tight">Computação em Nuvem</h1>
+            <p class="text-sm text-slate-400 mt-1">Guia de Estudos</p>
+            <div class="mt-4 text-xs bg-blue-900 text-blue-100 px-2 py-1 rounded inline-block">
+                CPU PE 2025
+            </div>
+        </div>
+        
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li><button onclick="navigateTo('intro')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center active" data-target="intro"><span class="mr-3 text-lg">&#127968;</span> Início & Estratégia</button></li>
+                <li><button onclick="navigateTo('concepts')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center" data-target="concepts"><span class="mr-3 text-lg">&#9729;</span> 1. Conceitos Básicos</button></li>
+                <li><button onclick="navigateTo('models')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center" data-target="models"><span class="mr-3 text-lg">&#128202;</span> 2. Modelos de Serviço</button></li>
+                <li><button onclick="navigateTo('deployment')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center" data-target="deployment"><span class="mr-3 text-lg">&#127760;</span> 3. Tipos de Nuvem</button></li>
+                <li><button onclick="navigateTo('security')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center" data-target="security"><span class="mr-3 text-lg">&#128274;</span> 4. Segurança</button></li>
+                <!-- Special Sections -->
+                <li><button onclick="navigateTo('flashcards')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center text-blue-700 bg-blue-50" data-target="flashcards"><span class="mr-3 text-lg">&#9889;</span> Flashcards (50)</button></li>
+                <li><button onclick="navigateTo('quiz')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center text-emerald-700 bg-emerald-50" data-target="quiz"><span class="mr-3 text-lg">&#9989;</span> Simulado (100)</button></li>
+                <li><button onclick="navigateTo('glossary')" class="nav-item w-full text-left px-6 py-3 font-medium transition-colors flex items-center" data-target="glossary"><span class="mr-3 text-lg">&#128218;</span> Glossário Técnico</button></li>
+            </ul>
+        </div>
+        <div class="p-4 border-t border-slate-200 text-xs text-slate-500 text-center">
+            &copy; 2025 Referência de Estudo
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 bg-slate-50 relative w-full" id="content-area">
+        <!-- Content injected via JS -->
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. DATA STORE (GLOSSARY) ---
+        const glossaryData = [
+            { term: "API (Application Programming Interface)", def: "Conjunto de rotinas e padrões estabelecidos para que um software possa utilizar as funcionalidades de outro." },
+            { term: "Auto-scaling", def: "Capacidade de aumentar ou diminuir automaticamente recursos computacionais com base na demanda." },
+            { term: "Capex (Capital Expenditure)", def: "Despesas de capital. Modelo tradicional onde se compra o hardware (servidores, ar condicionado) antecipadamente. Na nuvem, troca-se Capex por Opex." },
+            { term: "CASB (Cloud Access Security Broker)", def: "Ponto de controle de políticas de segurança entre usuários e provedores de serviços em nuvem." },
+            { term: "Contêiner", def: "Unidade padrão de software que empacota o código e todas as suas dependências para que o aplicativo seja executado de forma rápida e confiável em qualquer ambiente." },
+            { term: "Elasticidade", def: "Capacidade de provisionar e liberar recursos de forma rápida, muitas vezes automática, para acompanhar a demanda (scale in/scale out)." },
+            { term: "Hypervisor", def: "Software que cria e executa máquinas virtuais (VMs), isolando o sistema operacional do hardware físico." },
+            { term: "IaaS (Infrastructure as a Service)", def: "Modelo onde o provedor fornece infraestrutura virtualizada (VMs, redes, armazenamento). O cliente gerencia o SO e as aplicações." },
+            { term: "Latência", def: "Tempo de atraso na transmissão de dados pela rede." },
+            { term: "Multitenancy (Multi-inquilino)", def: "Arquitetura onde uma única instância de software atende a vários clientes (inquilinos), compartilhando recursos físicos, mas isolando logicamente os dados." },
+            { term: "NIST (National Institute of Standards and Technology)", def: "Organização que definiu o padrão mundialmente aceito para Computação em Nuvem (SP 800-145)." },
+            { term: "On-demand Self-service", def: "O consumidor pode provisionar recursos computacionais (tempo de servidor, armazenamento) unilateralmente, sem interação humana com o provedor." },
+            { term: "Opex (Operational Expenditure)", def: "Despesas operacionais. Modelo da nuvem onde se paga pelo uso (Pay-as-you-go), sem investimento inicial pesado." },
+            { term: "PaaS (Platform as a Service)", def: "Modelo que fornece ambiente de desenvolvimento e implantação. O cliente foca na aplicação e dados; o provedor gerencia SO e runtime." },
+            { term: "SaaS (Software as a Service)", def: "Software entregue via internet. O provedor gerencia tudo (infra, SO, app). Ex: Gmail, Office 365." },
+            { term: "SLA (Service Level Agreement)", def: "Contrato que define o nível de serviço esperado (disponibilidade, desempenho) entre provedor e cliente." },
+            { term: "Vendor Lock-in", def: "Dificuldade de migrar de um provedor de nuvem para outro devido a tecnologias proprietárias ou custos de transferência de dados." },
+            { term: "VPC (Virtual Private Cloud)", def: "Uma seção isolada de uma nuvem pública que permite ao usuário provisionar recursos em uma rede virtual definida por ele." }
+        ];
+
+        // --- 2. FLASHCARDS DATA (DETAILED VERSION RESTORED) ---
+        const flashcardsBase = [
+            { q: "O que significa 'On-demand Self-service'?", a: "É a capacidade do consumidor provisionar recursos computacionais (como tempo de servidor e armazenamento) unilateralmente e automaticamente, sem exigir interação humana com o provedor de serviços." },
+            { q: "Qual a diferença principal entre Elasticidade e Escalabilidade?", a: "Elasticidade é a capacidade dinâmica e muitas vezes automática de adaptar recursos a picos de demanda momentâneos (tático). Escalabilidade é a capacidade planejada de aumentar a capacidade total do sistema para suportar crescimento a longo prazo (estratégico)." },
+            { q: "Defina IaaS (Infrastructure as a Service).", a: "É o modelo onde o provedor fornece a infraestrutura de processamento, armazenamento e redes. O consumidor é responsável por gerenciar o Sistema Operacional, aplicativos e dados, como se alugasse um datacenter virtual." },
+            { q: "Quem gerencia o Sistema Operacional no PaaS?", a: "O Provedor de Nuvem. No PaaS, o provedor gerencia a infraestrutura subjacente e o sistema operacional, permitindo que o cliente foque apenas no desenvolvimento, implantação de aplicações e dados." },
+            { q: "Cite exemplos comuns de SaaS (Software as a Service).", a: "Gmail, Google Drive, Microsoft 365, Salesforce e Dropbox. Nestes casos, o usuário acessa a aplicação pronta via internet, sem gerenciar nada da infraestrutura ou plataforma subjacente." },
+            { q: "O que é 'Resource Pooling' (Agrupamento de Recursos)?", a: "É a característica onde os recursos computacionais do provedor são agrupados para servir múltiplos consumidores usando um modelo multi-inquilino (multi-tenant), com recursos físicos e virtuais atribuídos dinamicamente conforme a demanda." },
+            { q: "O que é Nuvem Híbrida?", a: "É uma composição de duas ou mais infraestruturas de nuvem distintas (pública, privada ou comunitária) que permanecem entidades únicas, mas são unidas por tecnologia padronizada ou proprietária que permite a portabilidade de dados e aplicativos." },
+            { q: "O que é 'Cloud Bursting'?", a: "É uma técnica de configuração de nuvem híbrida onde uma aplicação roda em uma nuvem privada ou data center local e 'estoura' para uma nuvem pública apenas quando a demanda por recursos computacionais atinge um pico." },
+            { q: "O que significa Capex?", a: "Capex (Capital Expenditure) refere-se a despesas de capital, ou seja, o investimento inicial maciço na compra de bens físicos como servidores, datacenters e equipamentos de rede, comum no modelo tradicional (On-Premise)." },
+            { q: "O que significa Opex?", a: "Opex (Operational Expenditure) refere-se a despesas operacionais. Na nuvem, troca-se o investimento inicial fixo por custos recorrentes baseados no consumo (modelo 'pay-as-you-go'), tratados como despesa operacional mensal." },
+            { q: "Qual a definição de 'Broad Network Access'?", a: "Significa que os recursos estão disponíveis na rede e podem ser acessados por mecanismos padrão (internet) através de plataformas heterogêneas como telefones celulares, tablets, laptops e estações de trabalho." },
+            { q: "O que é 'Measured Service'?", a: "É a capacidade dos sistemas de nuvem de controlar e otimizar automaticamente o uso de recursos medindo-os em algum nível de abstração (ex: armazenamento, processamento, banda), proporcionando transparência e cobrança justa (pay-per-use)." },
+            { q: "No modelo de Responsabilidade Compartilhada, quem protege a 'Segurança DA Nuvem'?", a: "O Provedor de Nuvem (ex: AWS, Azure, Google). Ele é responsável pela segurança física dos datacenters, hardware, rede de fibra ótica e a camada de virtualização (Hypervisor)." },
+            { q: "No modelo de Responsabilidade Compartilhada, quem protege a 'Segurança NA Nuvem'?", a: "O Cliente. Ele é responsável por proteger seus dados, gerenciar identidades (IAM), configurar firewalls do sistema operacional, criptografia e segurança das aplicações." },
+            { q: "O que é Multitenancy (Multi-inquilino)?", a: "É uma arquitetura onde uma única instância de software ou infraestrutura atende a vários clientes (inquilinos) simultaneamente. Embora compartilhem recursos físicos, os dados de cada inquilino são isolados logicamente e invisíveis aos outros." },
+            { q: "Qual modelo de serviço é ideal para desenvolvedores que não querem gerenciar infra?", a: "PaaS (Platform as a Service). Ele remove a complexidade de gerenciar servidores e sistemas operacionais, oferecendo um ambiente pronto para codificar, testar e implantar aplicações." },
+            { q: "Qual a principal desvantagem da Nuvem Pública?", a: "Menor controle sobre a infraestrutura física e segurança granular, além do risco de 'vizinhança ruidosa' (noisy neighbor), onde o desempenho pode ser afetado por outros usuários no mesmo hardware compartilhado." },
+            { q: "Qual a principal vantagem da Nuvem Privada?", a: "Oferece controle total sobre o ambiente, permitindo configurações de segurança personalizadas, desempenho previsível e conformidade estrita com regulamentos específicos que exigem isolamento de dados." },
+            { q: "O que é o NIST SP 800-145?", a: "É a publicação especial do Instituto Nacional de Padrões e Tecnologia (NIST) que estabelece a definição oficial e mundialmente aceita para Computação em Nuvem, detalhando suas 5 características essenciais, 3 modelos de serviço e 4 modelos de implantação." },
+            { q: "O que é um Hypervisor?", a: "É uma camada de software (ou firmware) que cria e executa máquinas virtuais (VMs). Ele isola o sistema operacional convidado do hardware físico, permitindo que vários sistemas operacionais rodem simultaneamente no mesmo servidor físico." },
+            { q: "O que é Vendor Lock-in?", a: "É a situação em que um cliente se torna dependente de um fornecedor de nuvem e não pode mudar facilmente para outro devido aos altos custos de migração, formatos de dados proprietários ou tecnologias não padronizadas." },
+            { q: "O que é SLA (Service Level Agreement)?", a: "É um contrato formal entre o provedor de serviços e o cliente que define os níveis esperados de serviço, especialmente em termos de disponibilidade (uptime), desempenho e penalidades em caso de descumprimento." },
+            { q: "Defina Disponibilidade (Availability) na tríade CIA.", a: "Refere-se à garantia de que os dados, sistemas e recursos estejam acessíveis e utilizáveis pelos usuários autorizados sempre que necessário, prevenindo interrupções de serviço." },
+            { q: "Defina Confidencialidade na tríade CIA.", a: "Refere-se à proteção das informações contra acesso não autorizado. Garante que apenas pessoas ou sistemas com as devidas permissões possam visualizar ou acessar dados sensíveis." },
+            { q: "Defina Integridade na tríade CIA.", a: "Refere-se à garantia de que a informação é precisa, completa e não foi alterada indevidamente ou corrompida durante o armazenamento, processamento ou transmissão." },
+            { q: "O que é um Container (ex: Docker)?", a: "É uma unidade padrão de software que empacota o código e todas as suas dependências para que a aplicação rode de forma rápida e confiável. Diferente da VM, ele virtualiza o Sistema Operacional, sendo mais leve e portátil." },
+            { q: "Qual a diferença entre VM e Container?", a: "A Máquina Virtual (VM) virtualiza o hardware e contém um SO completo (pesado). O Container virtualiza apenas o sistema operacional, compartilhando o kernel do host, sendo muito mais leve, rápido de iniciar e eficiente." },
+            { q: "O que é Serverless Computing?", a: "É um modelo de execução onde o provedor gerencia dinamicamente a alocação de recursos. O cliente paga apenas pelo tempo exato de execução do código (milissegundos), sem provisionar ou gerenciar servidores (ex: AWS Lambda)." },
+            { q: "O que é Nuvem Comunitária?", a: "É uma infraestrutura de nuvem compartilhada por várias organizações que possuem preocupações ou interesses em comum (como missão, requisitos de segurança, política ou conformidade), podendo ser gerenciada por elas ou terceiros." },
+            { q: "Qual o foco principal do IaaS?", a: "Hospedagem (Host). O foco é fornecer recursos brutos de computação, armazenamento e rede para que o cliente construa sua própria infraestrutura lógica." },
+            { q: "Qual o foco principal do PaaS?", a: "Construção (Build). O foco é fornecer um ambiente de desenvolvimento e ferramentas para que desenvolvedores criem e implantem aplicações sem se preocupar com a infraestrutura." },
+            { q: "Qual o foco principal do SaaS?", a: "Consumo (Consume). O foco é fornecer uma solução de software completa e pronta para uso pelo usuário final, acessível via navegador ou API." },
+            { q: "O que é Latência?", a: "É o tempo de atraso entre uma solicitação feita por um usuário e a resposta recebida do servidor. Na nuvem, a distância física do datacenter e a qualidade da rede impactam diretamente a latência." },
+            { q: "O que é Redundância na nuvem?", a: "É a prática de duplicar componentes críticos (como servidores, bancos de dados ou conexões de rede) para garantir que, se um falhar, o outro assuma imediatamente, aumentando a confiabilidade e disponibilidade." },
+            { q: "O que é Auto-scaling?", a: "É um processo automatizado que monitora a carga de trabalho das aplicações e adiciona ou remove recursos computacionais (como VMs) em tempo real para manter o desempenho estável e otimizar custos." },
+            { q: "O que é VPC (Virtual Private Cloud)?", a: "É uma seção isolada logicamente dentro de uma nuvem pública, onde o usuário pode provisionar recursos em uma rede virtual definida por ele, com controle total sobre faixas de IP, sub-redes e gateways." },
+            { q: "O que é Shadow IT?", a: "Refere-se ao uso de sistemas, dispositivos, softwares, aplicativos e serviços de nuvem pelos funcionários de uma empresa sem o conhecimento ou aprovação explícita da equipe de TI, gerando riscos de segurança." },
+            { q: "Qual a importância da API na nuvem?", a: "As APIs (Interfaces de Programação de Aplicações) são essenciais pois permitem a comunicação e integração programática entre diferentes serviços de nuvem, automação de tarefas e gerenciamento remoto de recursos." },
+            { q: "O que é IAM (Identity and Access Management)?", a: "É uma estrutura de processos, políticas e tecnologias que garante que as pessoas certas (identidades) tenham o acesso adequado aos recursos tecnológicos certos, e nas situações certas." },
+            { q: "O que é Data Sovereignty (Soberania de Dados)?", a: "É o conceito legal de que os dados digitais estão sujeitos às leis e regulamentos do país onde estão fisicamente armazenados. Isso é crítico para conformidade com leis como a LGPD." },
+            { q: "O que é RPO (Recovery Point Objective)?", a: "É a quantidade máxima tolerável de perda de dados medida em tempo. Define o quão 'velho' o backup pode ser antes que a perda de dados prejudique seriamente o negócio." },
+            { q: "O que é RTO (Recovery Time Objective)?", a: "É o tempo máximo tolerável que um sistema, rede ou aplicação pode ficar fora do ar após uma falha ou desastre antes que cause danos inaceitáveis ao negócio." },
+            { q: "O que é Edge Computing?", a: "É um modelo de computação distribuída que traz o processamento de dados e o armazenamento o mais próximo possível da fonte de geração dos dados (a 'borda'), reduzindo latência e uso de banda." },
+            { q: "O que é Vertical Scaling (Scale Up)?", a: "Significa aumentar a capacidade de um único recurso existente, por exemplo, adicionando mais memória RAM ou CPUs mais potentes a uma máquina virtual existente." },
+            { q: "O que é Horizontal Scaling (Scale Out)?", a: "Significa aumentar a capacidade do sistema adicionando mais unidades de recursos, como adicionar mais máquinas virtuais a um cluster para dividir a carga de trabalho." },
+            { q: "O que é um Load Balancer?", a: "É um dispositivo ou serviço que distribui o tráfego de rede ou de aplicação de entrada entre vários servidores de destino para garantir que nenhum servidor fique sobrecarregado, melhorando a responsividade e disponibilidade." },
+            { q: "O que é Disaster Recovery (DR)?", a: "É um conjunto de políticas, ferramentas e procedimentos para permitir a recuperação ou continuação da infraestrutura tecnológica vital e sistemas após um desastre natural ou provocado pelo homem." },
+            { q: "O que é Single Point of Failure (SPOF)?", a: "É uma parte de um sistema que, se falhar, fará com que todo o sistema pare de funcionar. Arquiteturas de nuvem buscam eliminar SPOFs através da redundância." },
+            { q: "O que é criptografia em trânsito?", a: "É o processo de proteger os dados enquanto eles se movem entre locais, como entre o navegador do usuário e o servidor web, usando protocolos seguros como HTTPS/TLS para evitar interceptação." },
+            { q: "O que é criptografia em repouso?", a: "É o processo de proteger os dados que não estão se movendo, ou seja, quando estão armazenados no disco, banco de dados ou fitas de backup, garantindo que sejam ilegíveis se a mídia física for roubada." }
+        ];
+
+        // --- 3. QUIZ DATA (100 REAL QUESTIONS) ---
+        const quizQuestions = [
+            // CONCEITOS BÁSICOS (1-20)
+            { id: 1, text: "Segundo o NIST, qual característica permite ao consumidor provisionar recursos unilateralmente?", options: ["On-demand self-service", "Broad network access", "Resource pooling", "Rapid elasticity", "Measured service"], correctAnswer: "On-demand self-service" },
+            { id: 2, text: "Qual característica refere-se à disponibilidade de recursos através da rede por mecanismos padrão?", options: ["Broad network access", "Resource pooling", "Measured service", "Multi-tenancy", "On-demand service"], correctAnswer: "Broad network access" },
+            { id: 3, text: "O agrupamento de recursos (Resource Pooling) utiliza qual modelo para atender múltiplos clientes?", options: ["Multi-tenant", "Single-tenant", "Dedicated host", "Bare metal", "Private connection"], correctAnswer: "Multi-tenant" },
+            { id: 4, text: "Qual a diferença entre Elasticidade e Escalabilidade?", options: ["Elasticidade é automática e momentânea; Escalabilidade é planejada.", "São sinônimos exatos.", "Escalabilidade é para curto prazo.", "Elasticidade refere-se apenas a armazenamento.", "Nenhuma das anteriores."], correctAnswer: "Elasticidade é automática e momentânea; Escalabilidade é planejada." },
+            { id: 5, text: "O conceito de 'Measured Service' permite qual modelo de cobrança?", options: ["Pay-per-use", "Taxa fixa anual", "Cobrança por usuário apenas", "Licenciamento perpétuo", "Freemium apenas"], correctAnswer: "Pay-per-use" },
+            { id: 6, text: "Em computação em nuvem, CAPEX é geralmente substituído por:", options: ["OPEX", "ROI", "TCO", "SLA", "API"], correctAnswer: "OPEX" },
+            { id: 7, text: "Qual termo define a dificuldade de trocar de provedor de nuvem?", options: ["Vendor Lock-in", "Cloud Bursting", "Auto-scaling", "Vendor Freedom", "Interoperability"], correctAnswer: "Vendor Lock-in" },
+            { id: 8, text: "A capacidade de escalar para fora (adicionar mais máquinas) é chamada de:", options: ["Horizontal Scaling", "Vertical Scaling", "Diagonal Scaling", "Up Scaling", "Down Scaling"], correctAnswer: "Horizontal Scaling" },
+            { id: 9, text: "A capacidade de aumentar a potência de uma única máquina (mais RAM/CPU) é:", options: ["Vertical Scaling", "Horizontal Scaling", "Out Scaling", "Elastic Scaling", "Grid Scaling"], correctAnswer: "Vertical Scaling" },
+            { id: 10, text: "Qual documento do NIST define os padrões da Computação em Nuvem?", options: ["SP 800-145", "ISO 27001", "RFC 1918", "IEEE 802.11", "SP 800-53"], correctAnswer: "SP 800-145" },
+            { id: 11, text: "A ilusão de recursos infinitos para o usuário final está ligada a:", options: ["Rapid Elasticity", "Broad Network Access", "Measured Service", "Resource Pooling", "SLA"], correctAnswer: "Rapid Elasticity" },
+            { id: 12, text: "Independência de localização é uma sub-característica de:", options: ["Resource Pooling", "Measured Service", "On-demand Service", "SaaS", "PaaS"], correctAnswer: "Resource Pooling" },
+            { id: 13, text: "O acesso via 'Thin Clients' ou 'Thick Clients' refere-se a:", options: ["Broad Network Access", "Rapid Elasticity", "Measured Service", "IaaS", "PaaS"], correctAnswer: "Broad Network Access" },
+            { id: 14, text: "Qual NÃO é uma característica essencial segundo o NIST?", options: ["Baixo Custo Fixo", "On-demand self-service", "Resource pooling", "Rapid elasticity", "Measured service"], correctAnswer: "Baixo Custo Fixo" },
+            { id: 15, text: "A medição de serviço (Metering) tipicamente monitora:", options: ["Armazenamento, Processamento, Banda", "Apenas logins", "Apenas erros", "Temperatura do servidor", "Distância física"], correctAnswer: "Armazenamento, Processamento, Banda" },
+            { id: 16, text: "Opex refere-se a:", options: ["Despesas Operacionais", "Despesas de Capital", "Oportunidade Externa", "Operação Extra", "Orçamento Privado"], correctAnswer: "Despesas Operacionais" },
+            { id: 17, text: "Capex refere-se a:", options: ["Investimento em Bens de Capital (Físicos)", "Custo mensal", "Assinatura de serviço", "Manutenção de software", "Treinamento"], correctAnswer: "Investimento em Bens de Capital (Físicos)" },
+            { id: 18, text: "Latência em nuvem refere-se a:", options: ["Atraso na comunicação de rede", "Velocidade de processamento", "Espaço em disco", "Custo por gigabyte", "Tempo de boot"], correctAnswer: "Atraso na comunicação de rede" },
+            { id: 19, text: "Virtualização é a tecnologia base para qual característica?", options: ["Resource Pooling", "Broad Network Access", "Measured Service", "Compliance", "Governance"], correctAnswer: "Resource Pooling" },
+            { id: 20, text: "Qual a vantagem financeira principal da nuvem pública?", options: ["Transformar custo fixo em variável", "Eliminar custo de software", "Eliminar custo de pessoal", "Garantir lucro", "Reduzir impostos"], correctAnswer: "Transformar custo fixo em variável" },
+
+            // MODELOS DE SERVIÇO (21-45)
+            { id: 21, text: "No modelo IaaS, o cliente gerencia:", options: ["Sistema Operacional e Aplicações", "Hardware físico", "Rede física", "Hypervisor", "Datacenter"], correctAnswer: "Sistema Operacional e Aplicações" },
+            { id: 22, text: "No modelo PaaS, o provedor gerencia:", options: ["Runtime e Sistema Operacional", "Apenas o Hardware", "Apenas a Rede", "Código da aplicação", "Dados do usuário"], correctAnswer: "Runtime e Sistema Operacional" },
+            { id: 23, text: "O Gmail é um exemplo clássico de:", options: ["SaaS", "PaaS", "IaaS", "DaaS", "FaaS"], correctAnswer: "SaaS" },
+            { id: 24, text: "O AWS EC2 é um exemplo de:", options: ["IaaS", "PaaS", "SaaS", "CaaS", "SecaaS"], correctAnswer: "IaaS" },
+            { id: 25, text: "Para um desenvolvedor que quer focar apenas em código, qual o melhor modelo?", options: ["PaaS", "IaaS", "SaaS", "On-Premise", "Colocation"], correctAnswer: "PaaS" },
+            { id: 26, text: "No modelo SaaS, a responsabilidade de atualização do software é de:", options: ["Provedor", "Cliente", "Terceirizada", "Governo", "Usuário final"], correctAnswer: "Provedor" },
+            { id: 27, text: "Microsoft Office 365 é classificado como:", options: ["SaaS", "IaaS", "PaaS", "DBaaS", "BaaS"], correctAnswer: "SaaS" },
+            { id: 28, text: "Google App Engine é classificado como:", options: ["PaaS", "IaaS", "SaaS", "FaaS", "HaaS"], correctAnswer: "PaaS" },
+            { id: 29, text: "Qual modelo oferece maior controle sobre a configuração do Sistema Operacional?", options: ["IaaS", "PaaS", "SaaS", "FaaS", "Serverless"], correctAnswer: "IaaS" },
+            { id: 30, text: "Qual modelo exige menos gerenciamento técnico por parte do cliente?", options: ["SaaS", "PaaS", "IaaS", "On-Premise", "Hybrid"], correctAnswer: "SaaS" },
+            { id: 31, text: "Em qual modelo o cliente é responsável por aplicar patches no SO?", options: ["IaaS", "PaaS", "SaaS", "Serverless", "Managed Database"], correctAnswer: "IaaS" },
+            { id: 32, text: "O termo 'Runtime' está mais associado a qual modelo?", options: ["PaaS", "IaaS", "SaaS", "Bare Metal", "Colocation"], correctAnswer: "PaaS" },
+            { id: 33, text: "Armazenamento bruto (Object Storage como S3) é geralmente considerado:", options: ["IaaS", "PaaS", "SaaS", "DaaS", "MaaS"], correctAnswer: "IaaS" },
+            { id: 34, text: "No IaaS, o provedor garante a segurança até qual camada?", options: ["Virtualização/Hypervisor", "Aplicação", "Dados", "Sistema Operacional", "Identidade"], correctAnswer: "Virtualização/Hypervisor" },
+            { id: 35, text: "CRM (como Salesforce) é um exemplo de:", options: ["SaaS", "PaaS", "IaaS", "CaaS", "XaaS"], correctAnswer: "SaaS" },
+            { id: 36, text: "A sigla SPI refere-se a:", options: ["SaaS, PaaS, IaaS", "Security, Privacy, Integrity", "Service, Provider, Interface", "Scalability, Performance, Integration", "System, Platform, Infrastructure"], correctAnswer: "SaaS, PaaS, IaaS" },
+            { id: 37, text: "Qual modelo permite instalar qualquer software customizado no SO?", options: ["IaaS", "PaaS", "SaaS", "FaaS", "API"], correctAnswer: "IaaS" },
+            { id: 38, text: "Heroku é um exemplo popular de:", options: ["PaaS", "IaaS", "SaaS", "DBaaS", "On-Premise"], correctAnswer: "PaaS" },
+            { id: 39, text: "No SaaS, o consumidor tem acesso a:", options: ["Configurações limitadas da aplicação", "Código fonte", "Sistema Operacional", "Banco de dados bruto", "Logs do servidor físico"], correctAnswer: "Configurações limitadas da aplicação" },
+            { id: 40, text: "Qual modelo substitui diretamente o Data Center físico tradicional?", options: ["IaaS", "PaaS", "SaaS", "FaaS", "IDaaS"], correctAnswer: "IaaS" },
+            { id: 41, text: "Em qual modelo o risco de 'Vendor Lock-in' de aplicação é maior devido a APIs proprietárias?", options: ["PaaS", "IaaS", "On-Premise", "Bare Metal", "Private Cloud"], correctAnswer: "PaaS" },
+            { id: 42, text: "Desktop as a Service (DaaS) é uma variação próxima de:", options: ["SaaS", "IaaS", "PaaS", "On-Premise", "Localhost"], correctAnswer: "SaaS" },
+            { id: 43, text: "Quem gerencia o Middleware no IaaS?", options: ["Cliente", "Provedor", "ISP", "Ninguém", "Automático"], correctAnswer: "Cliente" },
+            { id: 44, text: "Quem gerencia o Middleware no PaaS?", options: ["Provedor", "Cliente", "Terceiro", "Auditor", "Consultor"], correctAnswer: "Provedor" },
+            { id: 45, text: "Qual modelo é mais rápido para 'Go-to-Market' de uma nova aplicação web padrão?", options: ["PaaS", "IaaS", "On-Premise", "Bare Metal", "Building own server"], correctAnswer: "PaaS" },
+
+            // MODELOS DE IMPLANTAÇÃO (46-65)
+            { id: 46, text: "Nuvem Pública é definida por:", options: ["Uso aberto ao público geral", "Uso gratuito", "Sem segurança", "Acesso via VPN apenas", "Localização local"], correctAnswer: "Uso aberto ao público geral" },
+            { id: 47, text: "Nuvem Privada é definida por:", options: ["Uso exclusivo de uma organização", "Ser gratuita", "Não usar internet", "Ser pequena", "Não ter virtualização"], correctAnswer: "Uso exclusivo de uma organização" },
+            { id: 48, text: "Nuvem Híbrida exige:", options: ["Portabilidade de dados/apps entre nuvens", "Dois provedores públicos", "Apenas servidores físicos", "Cabeamento direto", "Mesmo sistema operacional"], correctAnswer: "Portabilidade de dados/apps entre nuvens" },
+            { id: 49, text: "Nuvem Comunitária serve a:", options: ["Organizações com interesses comuns", "Qualquer pessoa", "Apenas governos", "Apenas ONGs", "Uma única empresa"], correctAnswer: "Organizações com interesses comuns" },
+            { id: 50, text: "O que é 'Cloud Bursting'?", options: ["Usar nuvem pública para picos de demanda da privada", "Falha na nuvem", "Ataque DDoS", "Explosão de custos", "Desligamento súbito"], correctAnswer: "Usar nuvem pública para picos de demanda da privada" },
+            { id: 51, text: "Qual a principal desvantagem da Nuvem Privada On-Premise?", options: ["Custo inicial (Capex) alto", "Baixa segurança", "Latência alta", "Falta de controle", "Dependência de internet"], correctAnswer: "Custo inicial (Capex) alto" },
+            { id: 52, text: "Qual a principal desvantagem da Nuvem Pública?", options: ["Vizinhança ruidosa e menor controle", "Custo inicial alto", "Manutenção de hardware", "Falta de elasticidade", "Dificuldade de acesso"], correctAnswer: "Vizinhança ruidosa e menor controle" },
+            { id: 53, text: "Uma nuvem privada pode ser hospedada externamente?", options: ["Sim, por terceiros", "Não, deve ser local", "Apenas pelo governo", "Sim, mas vira pública", "Não existe"], correctAnswer: "Sim, por terceiros" },
+            { id: 54, text: "Qual modelo é ideal para dados altamente sensíveis e regulados?", options: ["Nuvem Privada", "Nuvem Pública", "SaaS Público", "Nuvem Aberta", "Dropbox gratuito"], correctAnswer: "Nuvem Privada" },
+            { id: 55, text: "Qual modelo oferece a maior elasticidade teórica?", options: ["Nuvem Pública", "Nuvem Privada", "Nuvem Comunitária", "Mainframe", "Cluster local"], correctAnswer: "Nuvem Pública" },
+            { id: 56, text: "Uma empresa usa servidores locais para dados sensíveis e AWS para webserver. Isso é:", options: ["Nuvem Híbrida", "Multi-cloud", "Nuvem Privada", "Nuvem Pública", "SaaS"], correctAnswer: "Nuvem Híbrida" },
+            { id: 57, text: "O uso de múltiplos provedores públicos (ex: AWS + Azure) chama-se:", options: ["Multi-cloud", "Nuvem Híbrida", "Nuvem Comunitária", "Poly-cloud", "Mega-cloud"], correctAnswer: "Multi-cloud" },
+            { id: 58, text: "A infraestrutura de nuvem comunitária pode ser compartilhada por:", options: ["Hospitais de uma mesma rede", "Qualquer usuário da internet", "Apenas uma empresa", "Ninguém", "Robôs"], correctAnswer: "Hospitais de uma mesma rede" },
+            { id: 59, text: "VPC (Virtual Private Cloud) é um conceito de isolamento dentro de:", options: ["Nuvem Pública", "Nuvem Privada", "Nuvem Híbrida", "Mainframe", "LAN"], correctAnswer: "Nuvem Pública" },
+            { id: 60, text: "Qual modelo elimina a necessidade de equipe de manutenção de hardware?", options: ["Nuvem Pública", "Nuvem Privada On-Premise", "Datacenter próprio", "Colocation", "Servidor de torre"], correctAnswer: "Nuvem Pública" },
+            { id: 61, text: "Para reduzir latência, o processamento próximo ao usuário chama-se:", options: ["Edge Computing", "Core Computing", "Cloud Computing", "Fog Computing", "Deep Computing"], correctAnswer: "Edge Computing" },
+            { id: 62, text: "A migração total de legado para a nuvem pública é chamada de:", options: ["Lift and Shift (às vezes)", "Cloud Bursting", "Hybrid deployment", "On-premising", "Downsizing"], correctAnswer: "Lift and Shift (às vezes)" },
+            { id: 63, text: "Governos frequentemente exigem dados em território nacional. Isso afeta a escolha de:", options: ["Região da Nuvem", "Sistema Operacional", "Linguagem de programação", "Marca do servidor", "Tipo de monitor"], correctAnswer: "Região da Nuvem" },
+            { id: 64, text: "Uma nuvem privada virtual (VPC) utiliza qual tecnologia para isolamento?", options: ["Subnets e VLANs", "Cabos físicos separados", "Salas separadas", "Ar condicionado dedicado", "IPs públicos apenas"], correctAnswer: "Subnets e VLANs" },
+            { id: 65, text: "O termo 'On-Premises' refere-se a:", options: ["Infraestrutura local (no cliente)", "Nuvem pública", "SaaS", "Internet", "Satélite"], correctAnswer: "Infraestrutura local (no cliente)" },
+
+            // SEGURANÇA E OUTROS (66-100)
+            { id: 66, text: "Na nuvem, a segurança é uma responsabilidade:", options: ["Compartilhada", "Do provedor apenas", "Do cliente apenas", "Do governo", "Da ONU"], correctAnswer: "Compartilhada" },
+            { id: 67, text: "A Tríade CIA significa:", options: ["Confidencialidade, Integridade, Disponibilidade", "Controle, Inteligência, Acesso", "Cloud, Internet, Access", "Confiança, Identidade, Automação", "Centralização, Integração, Autenticação"], correctAnswer: "Confidencialidade, Integridade, Disponibilidade" },
+            { id: 68, text: "Quem é responsável pela segurança física dos datacenters na AWS?", options: ["AWS (Provedor)", "Cliente", "Auditor", "Polícia local", "Ninguém"], correctAnswer: "AWS (Provedor)" },
+            { id: 69, text: "Quem é responsável pela configuração do Firewall do SO no IaaS?", options: ["Cliente", "Provedor", "Fabricante do SO", "ISP", "Hacker"], correctAnswer: "Cliente" },
+            { id: 70, text: "Criptografia em trânsito protege dados:", options: ["Movendo-se pela rede", "Gravados no disco", "Na memória RAM", "No backup físico", "Impressos"], correctAnswer: "Movendo-se pela rede" },
+            { id: 71, text: "Criptografia em repouso (At Rest) protege dados:", options: ["Armazenados em disco/banco", "Viajando na internet", "Sendo processados na CPU", "No monitor", "No teclado"], correctAnswer: "Armazenados em disco/banco" },
+            { id: 72, text: "IAM significa:", options: ["Identity and Access Management", "Infrastructure Access Mode", "Internet Area Monitor", "Internal Audit Mechanism", "Integrated App Manager"], correctAnswer: "Identity and Access Management" },
+            { id: 73, text: "Qual a maior causa de vazamentos de dados na nuvem?", options: ["Configuração incorreta pelo usuário", "Falha no hardware do provedor", "Hacker genial", "Bug no processador", "Vírus de BIOS"], correctAnswer: "Configuração incorreta pelo usuário" },
+            { id: 74, text: "O que é Shadow IT?", options: ["Uso de TI sem aprovação oficial", "TI noturna", "Backup oculto", "Hacking ético", "Modo escuro do monitor"], correctAnswer: "Uso de TI sem aprovação oficial" },
+            { id: 75, text: "DDoS visa afetar qual pilar da segurança?", options: ["Disponibilidade", "Confidencialidade", "Integridade", "Autenticidade", "Não-repúdio"], correctAnswer: "Disponibilidade" },
+            { id: 76, text: "CASB (Cloud Access Security Broker) serve para:", options: ["Intermediar políticas de segurança", "Vender nuvem", "Acelerar internet", "Criar sites", "Reparar hardware"], correctAnswer: "Intermediar políticas de segurança" },
+            { id: 77, text: "SLA (Service Level Agreement) define:", options: ["Níveis de serviço garantidos", "Preço do hardware", "Senha do root", "Código fonte", "Layout do datacenter"], correctAnswer: "Níveis de serviço garantidos" },
+            { id: 78, text: "RPO (Recovery Point Objective) refere-se a:", options: ["Perda máxima de dados aceitável (tempo)", "Tempo para voltar a operar", "Custo do backup", "Velocidade do disco", "Tamanho do arquivo"], correctAnswer: "Perda máxima de dados aceitável (tempo)" },
+            { id: 79, text: "RTO (Recovery Time Objective) refere-se a:", options: ["Tempo máximo para restaurar o serviço", "Quantidade de dados perdidos", "Custo de recuperação", "Tempo de backup", "Distância do site"], correctAnswer: "Tempo máximo para restaurar o serviço" },
+            { id: 80, text: "Contêineres (Docker) compartilham o:", options: ["Kernel do Sistema Operacional", "Hardware direto", "Monitor", "Teclado", "Nada"], correctAnswer: "Kernel do Sistema Operacional" },
+            { id: 81, text: "Serverless Computing (ex: Lambda) cobra por:", options: ["Tempo de execução e recursos usados", "Servidor ligado 24/7", "Número de funcionários", "Espaço físico", "Licença de SO"], correctAnswer: "Tempo de execução e recursos usados" },
+            { id: 82, text: "A conformidade com a LGPD na nuvem é responsabilidade:", options: ["Compartilhada", "Do provedor apenas", "Do titular dos dados apenas", "Do governo", "Da ANPD apenas"], correctAnswer: "Compartilhada" },
+            { id: 83, text: "O que é 'Vizinhança Ruidosa' (Noisy Neighbor)?", options: ["Outro cliente consumindo recursos excessivos na mesma máquina física", "Barulho no datacenter", "Spam de email", "Vizinho do escritório", "Alarme falso"], correctAnswer: "Outro cliente consumindo recursos excessivos na mesma máquina física" },
+            { id: 84, text: "Qual tecnologia isola máquinas virtuais no hardware?", options: ["Hypervisor", "Container", "Docker", "Switch", "Router"], correctAnswer: "Hypervisor" },
+            { id: 85, text: "Autenticação Multifator (MFA) ajuda a prevenir:", options: ["Acesso não autorizado por roubo de senha", "Falha de disco", "Incêndio", "Lentidão", "Erro de código"], correctAnswer: "Acesso não autorizado por roubo de senha" },
+            { id: 86, text: "O princípio do 'Privilégio Mínimo' diz que:", options: ["Usuários devem ter apenas os acessos necessários", "Ninguém deve ter acesso", "Todos devem ser admin", "Acesso é livre", "Senha deve ser curta"], correctAnswer: "Usuários devem ter apenas os acessos necessários" },
+            { id: 87, text: "Soberania de Dados refere-se a:", options: ["Dados sujeitos às leis do país onde residem", "Dados criptografados", "Dados do governo", "Dados livres", "Dados na RAM"], correctAnswer: "Dados sujeitos às leis do país onde residem" },
+            { id: 88, text: "Qual é um padrão de segurança para cartões de crédito na nuvem?", options: ["PCI-DSS", "HIPAA", "GDPR", "ISO 9001", "HTML"], correctAnswer: "PCI-DSS" },
+            { id: 89, text: "Qual destes NÃO é um provedor de nuvem pública principal?", options: ["VMware Workstation", "AWS", "Azure", "Google Cloud", "Oracle Cloud"], correctAnswer: "VMware Workstation" },
+            { id: 90, text: "Kubernetes é uma ferramenta para:", options: ["Orquestração de contêineres", "Criar máquinas virtuais", "Escrever textos", "Editar imagens", "Gerenciar planilhas"], correctAnswer: "Orquestração de contêineres" },
+            { id: 91, text: "DevOps e Nuvem estão ligados pois:", options: ["Nuvem facilita automação e CI/CD", "São a mesma coisa", "Nuvem impede DevOps", "DevOps é hardware", "Nuvem é lenta"], correctAnswer: "Nuvem facilita automação e CI/CD" },
+            { id: 92, text: "Infrastructure as Code (IaC) permite:", options: ["Gerenciar infraestrutura via scripts", "Programar em Java", "Criar jogos", "Limpar hardware", "Desenhar cabos"], correctAnswer: "Gerenciar infraestrutura via scripts" },
+            { id: 93, text: "Um 'Bucket' no contexto de nuvem geralmente refere-se a:", options: ["Armazenamento de objetos", "Processador", "Memória RAM", "Firewall", "Cabo de rede"], correctAnswer: "Armazenamento de objetos" },
+            { id: 94, text: "API REST utiliza qual protocolo base?", options: ["HTTP/HTTPS", "FTP", "SMTP", "POP3", "Telnet"], correctAnswer: "HTTP/HTTPS" },
+            { id: 95, text: "JSON é comumente usado em nuvem para:", options: ["Troca de dados e configuração", "Formatar texto rico", "Vídeo streaming", "Compactar arquivos zip", "Criptografia forte"], correctAnswer: "Troca de dados e configuração" },
+            { id: 96, text: "Qual a função de um Load Balancer?", options: ["Distribuir tráfego entre instâncias", "Armazenar dados", "Executar código", "Proteger contra vírus", "Monitorar temperatura"], correctAnswer: "Distribuir tráfego entre instâncias" },
+            { id: 97, text: "CDN (Content Delivery Network) serve para:", options: ["Entregar conteúdo com menor latência globalmente", "Criar banco de dados", "Processar pagamentos", "Gerar relatórios", "Editar vídeo"], correctAnswer: "Entregar conteúdo com menor latência globalmente" },
+            { id: 98, text: "Disaster Recovery (DR) na nuvem é facilitado por:", options: ["Redundância geográfica e baixo custo de armazenamento inativo", "Hardware caro", "Fitas magnéticas manuais", "Transporte físico", "Sorte"], correctAnswer: "Redundância geográfica e baixo custo de armazenamento inativo" },
+            { id: 99, text: "Um 'Snapshot' é:", options: ["Uma cópia do estado de um sistema/disco em um momento", "Uma foto da tela", "Um vírus", "Um tipo de memória RAM", "Um cabo"], correctAnswer: "Uma cópia do estado de um sistema/disco em um momento" },
+            { id: 100, text: "A principal razão para adotar nuvem segundo CIOs é geralmente:", options: ["Agilidade e Inovação", "Apenas custo", "Modismo", "Obrigatoriedade legal", "Ter menos funcionários"], correctAnswer: "Agilidade e Inovação" }
+        ];
+
+        let quizState = { currentQuestion: 0, score: 0, answers: new Array(100).fill(null), answeredCount: 0 };
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let activeFlashcards = [...flashcardsBase];
+
+        // --- 4. DETAILED CONTENT TEMPLATES ---
+        const contents = {
+            intro: `
+                <div class="fade-in max-w-4xl mx-auto">
+                    <header class="mb-8 border-b pb-6 border-slate-200">
+                        <h1 class="text-3xl md:text-4xl font-bold text-slate-800 mb-2">Introdução e Contexto</h1>
+                        <p class="text-lg font-bold text-slate-600">Computação em Nuvem: Preparação para Analista em Gestão de TIC - CPU PE 2025</p>
+                    </header>
+                    <div class="bg-blue-50 border-l-4 border-blue-600 p-4 mb-8 rounded-r-lg">
+                        <p class="font-semibold text-blue-900">Objetivo deste Documento</p>
+                        <p class="text-blue-800 mt-1">Este material consolida os tópicos exigidos no edital sobre <strong>Computação em Nuvem</strong>. O conteúdo foca nas definições formais (NIST SP 800-145), essenciais para questões técnicas de concurso, visando a aprovação do candidato para o cargo 12.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6 mb-8">
+                        <div class="glass-panel p-6 rounded-xl">
+                            <h3 class="text-xl font-bold mb-3 text-slate-800">O que cai na prova?</h3>
+                            <ul class="list-disc pl-5 space-y-2 text-slate-700">
+                                <li>Diferença exata entre <strong>IaaS, PaaS e SaaS</strong>.</li>
+                                <li>Quem é responsável pelo quê (<strong>Modelo de Responsabilidade Compartilhada</strong>).</li>
+                                <li>Características essenciais (Elasticidade vs. Escalabilidade).</li>
+                                <li>Tipos de nuvem (Híbrida é muito cobrada por envolver integração).</li>
+                            </ul>
+                        </div>
+                        <div class="glass-panel p-6 rounded-xl">
+                            <h3 class="text-xl font-bold mb-3 text-slate-800">Metodologia de Estudo</h3>
+                            <p class="text-slate-700 mb-4">Utilize as abas laterais para navegar pelos módulos. Estude ativamente analisando os gráficos comparativos e utilize a nova seção de <strong>Simulados</strong> para testar seu conhecimento.</p>
+                            <div class="flex items-center text-sm text-slate-500">
+                                <span class="bg-slate-200 px-2 py-1 rounded mr-2">Dica</span>
+                                Sempre memorize os termos em inglês (ex: On-demand self-service), pois bancas frequentemente os utilizam sem tradução.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center space-x-4">
+                        <button onclick="navigateTo('concepts')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                            Iniciar Estudo: Conceitos Básicos &rarr;
+                        </button>
+                    </div>
+                </div>
+            `,
+            concepts: `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-6">1. Conceitos Básicos (NIST)</h2>
+                    <p class="mb-6 text-slate-700 text-lg">A definição mais aceita (e cobrada) é a do <strong>NIST (National Institute of Standards and Technology)</strong>. Segundo o NIST SP 800-145, a nuvem possui <strong>5 Características Essenciais</strong> que a definem.</p>
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">&#128433;</div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">On-demand Self-service</h3>
+                            <p class="text-sm text-slate-600">O consumidor pode provisionar unilateralmente recursos computacionais (armazenamento, CPU) conforme necessário, automaticamente, sem exigir interação humana com cada provedor de serviço.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">&#127760;</div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Broad Network Access</h3>
+                            <p class="text-sm text-slate-600">Os recursos estão disponíveis na rede e são acessíveis por mecanismos padrão (celulares, tablets, laptops, workstations) através de plataformas heterogêneas (thin ou thick clients).</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">&#128230;</div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Resource Pooling</h3>
+                            <p class="text-sm text-slate-600">Os recursos do provedor são agrupados para servir múltiplos consumidores (modelo <em>Multi-tenant</em>), com recursos físicos e virtuais atribuídos e reatribuídos dinamicamente conforme a demanda do consumidor.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow ring-2 ring-blue-100">
+                            <div class="text-3xl mb-3">&#9889;</div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Rapid Elasticity</h3>
+                            <p class="text-sm text-slate-600">Recursos podem ser provisionados e liberados elasticamente, em alguns casos automaticamente, para escalar rapidamente para fora (scale out) e para dentro (scale in) de acordo com a demanda. Para o consumidor, os recursos parecem ilimitados.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 hover:shadow-md transition-shadow">
+                            <div class="text-3xl mb-3">&#128207;</div>
+                            <h3 class="font-bold text-lg text-slate-800 mb-2">Measured Service</h3>
+                            <p class="text-sm text-slate-600">Sistemas de nuvem controlam e otimizam o uso de recursos automaticamente medindo em algum nível de abstração apropriado ao tipo de serviço (ex: armazenamento, processamento, largura de banda). Permite o modelo "Pay-per-use".</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-100 p-6 rounded-lg mb-6 border-l-4 border-slate-500">
+                        <h3 class="font-bold text-slate-800 mb-2">Questão de Fixação: Escalabilidade vs. Elasticidade</h3>
+                        <div class="grid md:grid-cols-2 gap-4 text-sm">
+                            <div><strong class="text-blue-700">Escalabilidade (Estratégico):</strong> Capacidade planejada de aumentar a capacidade total do sistema para atender ao crescimento a longo prazo (ex: adicionar mais RAM permanentemente ou mais servidores ao cluster).</div>
+                            <div><strong class="text-green-700">Elasticidade (Tático):</strong> Capacidade momentânea e dinâmica de reagir a picos de demanda repentinos (crescer e diminuir) de forma automática.</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            models: `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-2">2. Modelos de Serviço (SPI)</h2>
+                    <p class="mb-6 text-slate-600">A principal distinção está em "Quem gerencia o quê?". Isso é conhecido como <strong>Modelo de Responsabilidade Compartilhada</strong>.</p>
+                    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+                        <div class="border border-blue-200 bg-blue-50 p-5 rounded-lg flex flex-col">
+                            <h3 class="font-bold text-blue-800 text-xl mb-2">IaaS</h3>
+                            <p class="text-xs text-blue-600 font-mono mb-2">Infrastructure as a Service</p>
+                            <p class="text-sm text-slate-700 mb-3 flex-grow">O provedor entrega hardware, rede, armazenamento e virtualização. Você instala o SO e as aplicações. É como alugar um terreno virtual.</p>
+                            <div class="mt-2 pt-2 border-t border-blue-200">
+                                <p class="text-xs font-bold text-slate-600">Exemplos:</p>
+                                <ul class="text-xs text-slate-600 list-disc pl-4"><li>AWS EC2, Google Compute Engine, Azure VM.</li></ul>
+                                <p class="text-xs font-bold text-slate-600 mt-1">Gerência do Usuário:</p>
+                                <p class="text-xs text-slate-500">SO, Middleware, Dados, Apps.</p>
+                            </div>
+                        </div>
+                        <div class="border border-indigo-200 bg-indigo-50 p-5 rounded-lg flex flex-col">
+                            <h3 class="font-bold text-indigo-800 text-xl mb-2">PaaS</h3>
+                            <p class="text-xs text-indigo-600 font-mono mb-2">Platform as a Service</p>
+                            <p class="text-sm text-slate-700 mb-3 flex-grow">O provedor entrega o ambiente de execução (runtime), SO e banco de dados. Você traz apenas o código e os dados. Ideal para desenvolvedores.</p>
+                            <div class="mt-2 pt-2 border-t border-indigo-200">
+                                <p class="text-xs font-bold text-slate-600">Exemplos:</p>
+                                <ul class="text-xs text-slate-600 list-disc pl-4"><li>Google App Engine, Heroku, Azure App Service.</li></ul>
+                                <p class="text-xs font-bold text-slate-600 mt-1">Gerência do Usuário:</p>
+                                <p class="text-xs text-slate-500">Apenas Dados e Apps.</p>
+                            </div>
+                        </div>
+                        <div class="border border-teal-200 bg-teal-50 p-5 rounded-lg flex flex-col">
+                            <h3 class="font-bold text-teal-800 text-xl mb-2">SaaS</h3>
+                            <p class="text-xs text-teal-600 font-mono mb-2">Software as a Service</p>
+                            <p class="text-sm text-slate-700 mb-3 flex-grow">O software é entregue pronto via internet. Você apenas configura acessos e usa. Modelo de consumo final.</p>
+                            <div class="mt-2 pt-2 border-t border-teal-200">
+                                <p class="text-xs font-bold text-slate-600">Exemplos:</p>
+                                <ul class="text-xs text-slate-600 list-disc pl-4"><li>Gmail, Salesforce, Microsoft 365, Dropbox.</li></ul>
+                                <p class="text-xs font-bold text-slate-600 mt-1">Gerência do Usuário:</p>
+                                <p class="text-xs text-slate-500">Configuração de acesso/usuários.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md border border-slate-200">
+                        <h3 class="text-xl font-bold text-slate-800 mb-4 text-center">Gráfico de Responsabilidade Gerencial</h3>
+                        <p class="text-center text-sm text-slate-500 mb-4">Azul Escuro = Gerenciado pelo Cliente | Azul Claro = Gerenciado pelo Provedor</p>
+                        <div class="chart-container"><canvas id="responsibilityChart"></canvas></div>
+                    </div>
+                </div>
+            `,
+            deployment: `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-6">3. Modelos de Implantação (Tipos de Nuvem)</h2>
+                    <div class="space-y-6">
+                        <div class="flex flex-col md:flex-row bg-white rounded-lg shadow-sm border overflow-hidden">
+                            <div class="bg-blue-600 text-white p-6 md:w-48 flex items-center justify-center shrink-0"><h3 class="text-xl font-bold text-center">Nuvem Pública</h3></div>
+                            <div class="p-6 w-full">
+                                <p class="text-slate-700 mb-3">A infraestrutura é provisionada para uso aberto pelo público em geral. Pode ser de propriedade, gerenciada e operada por uma organização empresarial, acadêmica ou governamental. Fica nas instalações do provedor.</p>
+                                <div class="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-3 rounded">
+                                    <div class="text-green-700"><strong>Vantagens:</strong><br>Custo baixo (Capex zero), elasticidade altíssima, manutenção zero para o cliente.</div>
+                                    <div class="text-red-700"><strong>Desvantagens:</strong><br>Menor controle de segurança granular, risco de "vizinhança ruidosa" (performance afetada por outros).</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-lg shadow-sm border overflow-hidden">
+                            <div class="bg-slate-700 text-white p-6 md:w-48 flex items-center justify-center shrink-0"><h3 class="text-xl font-bold text-center">Nuvem Privada</h3></div>
+                            <div class="p-6 w-full">
+                                <p class="text-slate-700 mb-3">A infraestrutura é provisionada para uso exclusivo por uma única organização composta por múltiplos consumidores (ex: unidades de negócios). Pode ser local (On-Premise) ou hospedada externamente.</p>
+                                <div class="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-3 rounded">
+                                    <div class="text-green-700"><strong>Vantagens:</strong><br>Controle total sobre o ambiente, segurança personalizada, conformidade estrita com regulações.</div>
+                                    <div class="text-red-700"><strong>Desvantagens:</strong><br>Custo elevado (Hardware+Equipe), escalabilidade limitada ao hardware físico adquirido (Capex alto).</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-lg shadow-sm border overflow-hidden">
+                            <div class="bg-purple-600 text-white p-6 md:w-48 flex items-center justify-center shrink-0"><h3 class="text-xl font-bold text-center">Nuvem Híbrida</h3></div>
+                            <div class="p-6 w-full">
+                                <p class="text-slate-700 mb-3">Composição de duas ou mais infraestruturas de nuvem (privada, comunitária ou pública) que permanecem entidades únicas, mas são unidas por tecnologia padronizada ou proprietária que permite a portabilidade de dados e aplicativos.</p>
+                                <p class="text-sm font-semibold text-purple-800 mt-2 p-2 bg-purple-50 rounded">Conceito Chave: "Cloud Bursting" (Estouro de nuvem) - Usar a nuvem privada para carga base e "estourar" para a pública apenas em picos de demanda.</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col md:flex-row bg-white rounded-lg shadow-sm border overflow-hidden opacity-90">
+                            <div class="bg-orange-500 text-white p-6 md:w-48 flex items-center justify-center shrink-0"><h3 class="text-xl font-bold text-center">Nuvem Comunitária</h3></div>
+                            <div class="p-6 w-full">
+                                <p class="text-slate-700 mb-3">Infraestrutura compartilhada por diversas organizações que possuem preocupações em comum (ex: missão, requisitos de segurança, política, conformidade). Pode ser gerenciada pelas organizações ou por terceiros.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            security: `
+                <div class="fade-in max-w-5xl mx-auto">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-6">4. Noções de Segurança em Nuvem</h2>
+                    <div class="grid md:grid-cols-2 gap-8 mb-8">
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">A Tríade CIA</h3>
+                            <div class="bg-white p-6 rounded-lg shadow border-l-4 border-red-500 h-full">
+                                <p class="mb-3 text-slate-600 text-sm">Os três pilares fundamentais da segurança da informação:</p>
+                                <ul class="space-y-3">
+                                    <li><strong class="text-red-700">Confidencialidade:</strong> Garantir que dados só sejam acessados por quem tem autorização explícita. (Mitigação: Criptografia, IAM).</li>
+                                    <li><strong class="text-red-700">Integridade:</strong> Garantir que os dados não foram alterados indevidamente ou corrompidos. (Mitigação: Hashing, Assinatura Digital).</li>
+                                    <li><strong class="text-red-700">Disponibilidade:</strong> Garantir que o sistema esteja acessível e operante quando necessário. (Mitigação: Redundância, DDoS Protection).</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-slate-800 mb-4">Principais Ameaças (CSA)</h3>
+                            <div class="bg-white p-6 rounded-lg shadow h-full">
+                                <ul class="space-y-3 text-sm text-slate-700">
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">⚠️</span> <span><strong>Violação de Dados:</strong> Vazamento de informações sensíveis (PII, propriedade intelectual).</span></li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">⚠️</span> <span><strong>Configuração Incorreta:</strong> Buckets S3 públicos por engano ou portas abertas. O erro humano é a maior causa de falhas.</span></li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">⚠️</span> <span><strong>APIs Inseguras:</strong> Interfaces de gerenciamento sem autenticação ou criptografia robusta.</span></li>
+                                    <li class="flex items-start"><span class="text-red-500 mr-2">⚠️</span> <span><strong>Sequestro de Conta:</strong> Phishing ou roubo de credenciais para uso malicioso (ex: mineração de cripto).</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-900 text-blue-100 p-8 rounded-xl text-center shadow-lg transform transition hover:scale-[1.01]">
+                        <h3 class="text-2xl font-bold mb-4">Regra de Ouro para Concursos</h3>
+                        <p class="text-xl italic mb-4">"Na nuvem, a segurança é uma responsabilidade COMPARTILHADA."</p>
+                        <div class="grid md:grid-cols-2 gap-4 text-left max-w-3xl mx-auto text-sm">
+                            <div class="bg-blue-800 p-4 rounded"><strong>Provedor:</strong> Protege a segurança <em>DA</em> nuvem (Data Centers, Cabos, Hardware Físico, Hypervisor).</div>
+                            <div class="bg-blue-800 p-4 rounded"><strong>Cliente:</strong> Protege a segurança <em>NA</em> nuvem (Dados, Configuração de Firewall, Sistemas Operacionais no IaaS, Identidade).</div>
+                        </div>
+                    </div>
+                </div>
+            `,
+            glossary: `
+                <div class="fade-in max-w-4xl mx-auto h-full flex flex-col">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-6">Glossário de Termos Técnicos</h2>
+                    <div class="mb-6 relative">
+                        <input type="text" id="glossary-search" placeholder="Buscar termo (ex: IaaS, API)..." class="w-full p-4 pl-12 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm text-lg">
+                        <span class="absolute left-4 top-4 text-slate-400 text-xl">&#128269;</span>
+                    </div>
+                    <div id="glossary-list" class="space-y-4 overflow-y-auto pr-2 glossary-scroll pb-20"></div>
+                </div>
+            `,
+            flashcards: `
+                <div class="fade-in max-w-4xl mx-auto flex flex-col items-center justify-start h-full pt-4 md:pt-10">
+                    <div class="w-full text-center mb-6">
+                        <h2 class="text-3xl font-bold text-slate-800">Flashcards de Estudo</h2>
+                        <p class="text-slate-600">Teste seus conhecimentos para o CPU PE 2025</p>
+                    </div>
+                    <div class="perspective-1000 w-full max-w-xl h-80 mb-8 cursor-pointer group" onclick="flipCard()">
+                        <div class="flip-card-inner h-full w-full" id="flashcard-element">
+                            <div class="flip-card-front flex flex-col justify-center items-center p-8">
+                                <span class="text-xs font-bold text-blue-500 uppercase tracking-widest mb-4">Pergunta</span>
+                                <p id="card-front-text" class="text-xl md:text-2xl font-medium text-slate-800 text-center leading-relaxed">Carregando...</p>
+                                <span class="absolute bottom-4 text-xs text-slate-400">Clique para virar</span>
+                            </div>
+                            <div class="flip-card-back flex flex-col justify-center items-center p-8">
+                                <span class="text-xs font-bold text-blue-200 uppercase tracking-widest mb-4">Resposta</span>
+                                <p id="card-back-text" class="text-lg md:text-xl font-medium text-center leading-relaxed">Carregando...</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center w-full max-w-xl">
+                        <div class="flex justify-between w-full mb-6 px-4 md:px-0">
+                            <button onclick="prevCard()" class="flex items-center bg-white hover:bg-slate-100 text-slate-700 font-semibold py-2 px-6 rounded-lg border border-slate-300 shadow-sm transition-all">&#8592; Anterior</button>
+                            <span id="card-counter" class="text-slate-500 font-mono py-2">1 / 50</span>
+                            <button onclick="nextCard()" class="flex items-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg shadow-md transition-all">Próximo &#8594;</button>
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="shuffleCards()" class="text-sm text-slate-500 hover:text-blue-600 flex items-center transition-colors"><span class="mr-1 text-lg">&#128256;</span> Embaralhar Cards</button>
+                             <button onclick="flipCard()" class="text-sm text-slate-500 hover:text-blue-600 flex items-center md:hidden transition-colors"><span class="mr-1 text-lg">&#8635;</span> Virar Card</button>
+                        </div>
+                    </div>
+                </div>
+            `,
+            quiz: `
+                <div class="fade-in max-w-4xl mx-auto flex flex-col h-full pt-2 md:pt-6">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-wrap justify-between items-center sticky top-0 z-10">
+                        <div>
+                            <h2 class="text-xl font-bold text-slate-800">Simulado CPU PE</h2>
+                            <p class="text-xs text-slate-500">Computação em Nuvem (100 Questões)</p>
+                        </div>
+                        <div class="flex gap-4 text-sm font-semibold">
+                            <div class="text-green-600 flex flex-col items-center"><span class="text-2xl" id="score-correct">0</span><span class="text-xs uppercase">Acertos</span></div>
+                            <div class="text-red-500 flex flex-col items-center"><span class="text-2xl" id="score-wrong">0</span><span class="text-xs uppercase">Erros</span></div>
+                            <div class="text-blue-600 flex flex-col items-center border-l pl-4 ml-2"><span class="text-2xl" id="score-percent">0%</span><span class="text-xs uppercase">Nota</span></div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden flex-1 flex flex-col relative">
+                        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <span class="text-slate-500 font-mono text-sm">Questão <span id="quiz-q-num">1</span> de 100</span>
+                            <div class="h-2 w-32 bg-slate-200 rounded-full overflow-hidden">
+                                <div id="quiz-progress" class="h-full bg-blue-500 w-0 transition-all duration-300"></div>
+                            </div>
+                        </div>
+                        <div class="p-6 md:p-8 flex-1 overflow-y-auto">
+                            <p class="text-xl md:text-2xl text-slate-800 font-medium mb-8 leading-relaxed" id="quiz-question-text">Carregando questão...</p>
+                            <div class="space-y-3" id="quiz-options-container"></div>
+                        </div>
+                        <div id="quiz-feedback" class="hidden p-4 md:p-6 bg-slate-50 border-t border-slate-200">
+                            <div class="flex items-center mb-2">
+                                <span id="feedback-icon" class="text-2xl mr-3"></span>
+                                <span id="feedback-text" class="font-bold text-lg"></span>
+                            </div>
+                            <button onclick="nextQuestion()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow transition-colors flex justify-center items-center">Próxima Questão &#8594;</button>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        // --- 5. FUNCTIONAL LOGIC ---
+        function navigateTo(targetId) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if(el.getAttribute('data-target') === targetId) el.classList.add('active');
+                else el.classList.remove('active');
+            });
+            document.getElementById('content-area').innerHTML = contents[targetId];
+
+            if (targetId === 'models') setTimeout(renderResponsibilityChart, 100);
+            if (targetId === 'glossary') renderGlossary();
+            if (targetId === 'flashcards') renderFlashcard();
+            if (targetId === 'quiz') renderQuiz();
+
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+            }
+        }
+
+        // --- CHART JS ---
+        function renderResponsibilityChart() {
+            const ctx = document.getElementById('responsibilityChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['On-Premises', 'IaaS', 'PaaS', 'SaaS'],
+                    datasets: [
+                        { label: 'Gerenciado pelo Provedor (Nuvem)', data: [0, 40, 70, 95], backgroundColor: '#93c5fd', borderColor: '#3b82f6', borderWidth: 1 },
+                        { label: 'Gerenciado pelo Cliente (Você)', data: [100, 60, 30, 5], backgroundColor: '#1e3a8a', borderColor: '#1e40af', borderWidth: 1 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { stacked: true, beginAtZero: true, max: 100, title: { display: true, text: 'Responsabilidade (%)' } }
+                    },
+                    plugins: { tooltip: { callbacks: { label: function(context) { return context.dataset.label + ': ' + context.raw + '%'; } } } }
+                }
+            });
+        }
+
+        // --- GLOSSARY JS ---
+        function renderGlossary(filter = "") {
+            const list = document.getElementById('glossary-list');
+            if(!list) return;
+            list.innerHTML = "";
+            const filteredData = glossaryData.filter(item => 
+                item.term.toLowerCase().includes(filter.toLowerCase()) || 
+                item.def.toLowerCase().includes(filter.toLowerCase())
+            );
+            if (filteredData.length === 0) {
+                list.innerHTML = `<p class="text-slate-500 text-center mt-10">Nenhum termo encontrado.</p>`;
+                return;
+            }
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-lg border border-slate-200 shadow-sm hover:border-blue-300 transition-colors";
+                card.innerHTML = `<h4 class="font-bold text-blue-800 text-lg mb-1">${item.term}</h4><p class="text-slate-600">${item.def}</p>`;
+                list.appendChild(card);
+            });
+            const input = document.getElementById('glossary-search');
+            if(input) {
+                input.value = filter;
+                input.focus();
+                input.addEventListener('input', (e) => renderGlossary(e.target.value));
+            }
+        }
+
+        // --- FLASHCARD JS ---
+        function renderFlashcard() {
+            const cardEl = document.getElementById('flashcard-element');
+            const frontText = document.getElementById('card-front-text');
+            const backText = document.getElementById('card-back-text');
+            const counter = document.getElementById('card-counter');
+
+            if (!cardEl) return;
+
+            isFlipped = false;
+            cardEl.classList.remove('flipped');
+
+            setTimeout(() => {
+                const current = activeFlashcards[currentCardIndex];
+                frontText.textContent = current.q;
+                backText.textContent = current.a;
+                counter.textContent = `${currentCardIndex + 1} / ${activeFlashcards.length}`;
+            }, 150);
+        }
+
+        function flipCard() {
+            const cardEl = document.getElementById('flashcard-element');
+            if(cardEl) {
+                isFlipped = !isFlipped;
+                cardEl.classList.toggle('flipped');
+            }
+        }
+
+        function nextCard() {
+            if (currentCardIndex < activeFlashcards.length - 1) {
+                currentCardIndex++;
+            } else {
+                currentCardIndex = 0; // Loop
+            }
+            renderFlashcard();
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+            } else {
+                currentCardIndex = activeFlashcards.length - 1; // Loop
+            }
+            renderFlashcard();
+        }
+
+        function shuffleCards() {
+            for (let i = activeFlashcards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeFlashcards[i], activeFlashcards[j]] = [activeFlashcards[j], activeFlashcards[i]];
+            }
+            currentCardIndex = 0;
+            renderFlashcard();
+        }
+
+        // --- QUIZ JS ---
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function renderQuiz() {
+            const q = quizQuestions[quizState.currentQuestion];
+            document.getElementById('quiz-q-num').textContent = quizState.currentQuestion + 1;
+            document.getElementById('quiz-progress').style.width = `${((quizState.currentQuestion + 1) / 100) * 100}%`;
+            document.getElementById('quiz-question-text').textContent = q.text;
+            
+            document.getElementById('score-correct').textContent = quizState.score;
+            const wrong = quizState.answeredCount - quizState.score;
+            document.getElementById('score-wrong').textContent = wrong;
+            const percent = quizState.answeredCount > 0 ? Math.round((quizState.score / quizState.answeredCount) * 100) : 0;
+            document.getElementById('score-percent').textContent = `${percent}%`;
+
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = "";
+            document.getElementById('quiz-feedback').classList.add('hidden');
+
+            const labels = ['A', 'B', 'C', 'D', 'E'];
+            let displayOptions = [...q.options];
+            displayOptions = shuffleArray(displayOptions);
+            
+            displayOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn w-full p-4 rounded-lg border border-slate-200 text-slate-700 font-medium flex items-center";
+                btn.onclick = () => checkAnswer(opt, q.correctAnswer, btn, container);
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mr-4 font-bold text-sm border border-slate-300 flex-shrink-0">${labels[idx]}</span> ${opt}`;
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected, correct, btnElement, container) {
+            const buttons = container.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            const isCorrect = selected === correct;
+            quizState.answeredCount++;
+
+            const feedback = document.getElementById('quiz-feedback');
+            const icon = document.getElementById('feedback-icon');
+            const text = document.getElementById('feedback-text');
+            feedback.classList.remove('hidden');
+
+            if(isCorrect) {
+                btnElement.classList.add('correct');
+                quizState.score++;
+                icon.textContent = "✅";
+                text.textContent = "Resposta Correta!";
+                text.className = "font-bold text-lg text-green-700";
+                feedback.classList.add('bg-green-50');
+                feedback.classList.remove('bg-red-50');
+            } else {
+                btnElement.classList.add('wrong');
+                icon.textContent = "❌";
+                text.textContent = "Resposta Incorreta.";
+                text.className = "font-bold text-lg text-red-700";
+                feedback.classList.add('bg-red-50');
+                feedback.classList.remove('bg-green-50');
+
+                buttons.forEach(b => {
+                    if(b.innerText.includes(correct)) b.classList.add('correct');
+                });
+            }
+
+            document.getElementById('score-correct').textContent = quizState.score;
+            const wrongCount = quizState.answeredCount - quizState.score;
+            document.getElementById('score-wrong').textContent = wrongCount;
+            const percent = Math.round((quizState.score / quizState.answeredCount) * 100);
+            document.getElementById('score-percent').textContent = `${percent}%`;
+        }
+
+        function nextQuestion() {
+            if(quizState.currentQuestion < 99) {
+                quizState.currentQuestion++;
+                renderQuiz();
+            } else {
+                alert(`Simulado Finalizado! Sua nota final: ${Math.round((quizState.score / 100) * 100)}%`);
+                quizState.currentQuestion = 0;
+                quizState.score = 0;
+                quizState.answeredCount = 0;
+                renderQuiz();
+            }
+        }
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('-translate-x-full');
+            });
+            navigateTo('intro');
+        });
+
+    </script>
+</body>
+</html>
